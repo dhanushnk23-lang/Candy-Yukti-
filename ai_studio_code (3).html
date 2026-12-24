@@ -1,0 +1,2673 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<title>Royal Rescue — Match-3 Castle Escape</title>
+<style>
+  :root {
+    --blue: #1e90ff;
+    --blue-glow: #38bdf8;
+    --purple: #7c3aed;
+    --purple-bright: #c026d3;
+    --green: #10b981;
+    --green-bright: #4ade80;
+    --red: #ef4444;
+    --red-bright: #fb7185;
+    --gold: #fbbf24;
+    --gold-deep: #d97706;
+    --bg-dark: #0f0a24;
+    --stone-dark: #1f1b38;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background:
+      radial-gradient(circle at 20% 15%, rgba(124, 58, 237, 0.35), transparent 45%),
+      radial-gradient(circle at 80% 85%, rgba(30, 144, 255, 0.3), transparent 45%),
+      radial-gradient(circle at 50% 50%, #1d143d 0%, #0b071a 100%);
+    font-family: 'Trebuchet MS', 'Segoe UI', system-ui, sans-serif;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* ================= GLOSSY BUTTONS & BORDERS ================= */
+  .glossy-btn {
+    position: relative;
+    border: 2px solid rgba(255, 255, 255, 0.65);
+    border-radius: 18px;
+    color: #fff;
+    font-weight: 800;
+    letter-spacing: 0.4px;
+    text-shadow: 0 2px 3px rgba(0, 0, 0, 0.55);
+    cursor: pointer;
+    overflow: hidden;
+    transition: transform 0.12s ease, filter 0.15s ease, box-shadow 0.15s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .glossy-btn::before {
+    content: "";
+    position: absolute;
+    left: 6%;
+    right: 6%;
+    top: 4px;
+    height: 44%;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.58) 0%, rgba(255, 255, 255, 0.08) 100%);
+    border-radius: 14px 14px 50% 50%;
+    pointer-events: none;
+  }
+
+  .glossy-btn:active {
+    transform: translateY(2px) scale(0.97);
+  }
+
+  .btn-gold {
+    background: linear-gradient(180deg, #fde047 0%, #f59e0b 55%, #b45309 100%);
+    border-color: #fef08a;
+    box-shadow: 0 5px 0 #78350f, 0 0 18px rgba(251, 191, 36, 0.55);
+  }
+  .btn-blue {
+    background: linear-gradient(180deg, #38bdf8 0%, #1d4ed8 60%, #1e3a8a 100%);
+    border-color: #bae6fd;
+    box-shadow: 0 5px 0 #172554, 0 0 16px rgba(56, 189, 248, 0.55);
+  }
+  .btn-purple {
+    background: linear-gradient(180deg, #e879f9 0%, #7c3aed 60%, #4c1d95 100%);
+    border-color: #f5d0fe;
+    box-shadow: 0 5px 0 #2e1065, 0 0 16px rgba(192, 38, 211, 0.55);
+  }
+  .btn-green {
+    background: linear-gradient(180deg, #4ade80 0%, #10b981 58%, #047857 100%);
+    border-color: #bbf7d0;
+    box-shadow: 0 5px 0 #064e3b, 0 0 16px rgba(74, 222, 128, 0.55);
+  }
+  .btn-red {
+    background: linear-gradient(180deg, #fb7185 0%, #ef4444 58%, #b91c1c 100%);
+    border-color: #fecdd3;
+    box-shadow: 0 5px 0 #7f1d1d, 0 0 16px rgba(251, 113, 133, 0.55);
+  }
+  .btn-locked {
+    background: linear-gradient(180deg, #64748b 0%, #334155 60%, #1e293b 100%);
+    border-color: #94a3b8;
+    box-shadow: 0 5px 0 #0f172a;
+    opacity: 0.72;
+    cursor: not-allowed;
+  }
+
+  /* ================= SCREENS ================= */
+  .screen {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px;
+    transition: opacity 0.25s ease, transform 0.25s ease;
+  }
+  .screen.hidden {
+    opacity: 0;
+    pointer-events: none;
+    transform: scale(0.96);
+  }
+
+  /* ================= 4:3 LEVEL-SELECT MENU ================= */
+  .menu-card {
+    width: min(96vw, 820px);
+    max-height: 94dvh;
+    background:
+      linear-gradient(165deg, rgba(88, 28, 135, 0.94) 0%, rgba(30, 27, 75, 0.97) 52%, rgba(15, 23, 42, 0.98) 100%);
+    border-radius: 30px;
+    border: 4px solid #fbbf24;
+    box-shadow:
+      0 0 0 4px rgba(124, 58, 237, 0.7),
+      0 0 45px rgba(56, 189, 248, 0.45),
+      0 24px 60px rgba(0, 0, 0, 0.75),
+      inset 0 2px 12px rgba(255, 255, 255, 0.35);
+    padding: clamp(14px, 2.5vw, 24px);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 12px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* Enforce 4:3 layout for the menu where space allows */
+  @media (min-width: 560px) and (min-height: 440px) {
+    .menu-card {
+      aspect-ratio: 4 / 3;
+      width: min(94vw, calc(90dvh * 4 / 3), 840px);
+      height: auto;
+    }
+  }
+
+  .menu-card::after {
+    content: "";
+    position: absolute;
+    inset: 6px;
+    border-radius: 23px;
+    border: 1.5px solid rgba(255, 255, 255, 0.16);
+    pointer-events: none;
+  }
+
+  .menu-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    z-index: 1;
+  }
+
+  .title-badge {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .crown-crest {
+    width: 52px;
+    height: 52px;
+    border-radius: 16px;
+    background: linear-gradient(160deg, #fde047, #f59e0b 55%, #b45309);
+    border: 2.5px solid #fef9c3;
+    box-shadow: 0 0 18px rgba(251, 191, 36, 0.65), inset 0 2px 4px rgba(255,255,255,0.7);
+    display: grid;
+    place-items: center;
+    font-size: 28px;
+    flex-shrink: 0;
+  }
+
+  .title-text h1 {
+    margin: 0;
+    font-size: clamp(20px, 3vw, 30px);
+    font-weight: 900;
+    letter-spacing: 0.5px;
+    background: linear-gradient(180deg, #fffbeb 0%, #fde047 55%, #f59e0b 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 3px 2px rgba(0, 0, 0, 0.65));
+  }
+
+  .title-text p {
+    margin: 2px 0 0;
+    font-size: clamp(11px, 1.5vw, 13px);
+    color: #bae6fd;
+    font-weight: 700;
+  }
+
+  .menu-stats {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .pill-stat {
+    background: linear-gradient(180deg, rgba(30, 41, 59, 0.9), rgba(15, 23, 42, 0.95));
+    border: 2px solid rgba(251, 191, 36, 0.7);
+    box-shadow: 0 0 12px rgba(251, 191, 36, 0.25);
+    border-radius: 999px;
+    padding: 6px 12px;
+    font-size: 13px;
+    font-weight: 800;
+    color: #fde047;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .level-grid-wrap {
+    flex: 1;
+    min-height: 0;
+    background: rgba(10, 8, 28, 0.52);
+    border: 2px solid rgba(56, 189, 248, 0.35);
+    border-radius: 22px;
+    padding: clamp(10px, 1.8vw, 18px);
+    box-shadow: inset 0 6px 18px rgba(0, 0, 0, 0.55);
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: clamp(8px, 1.5vw, 14px);
+    overflow-y: auto;
+    z-index: 1;
+  }
+
+  @media (max-width: 480px) {
+    .level-grid-wrap {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  .lvl-btn {
+    border-radius: 20px;
+    padding: 10px 6px;
+    min-height: 68px;
+    flex-direction: column;
+    gap: 3px;
+    font-size: 18px;
+  }
+
+  .lvl-num {
+    font-size: clamp(18px, 2.4vw, 24px);
+    line-height: 1;
+  }
+
+  .lvl-stars {
+    font-size: 12px;
+    letter-spacing: 2px;
+    color: #fef08a;
+    text-shadow: 0 1px 2px #000;
+  }
+
+  .lvl-tag {
+    font-size: 10px;
+    opacity: 0.92;
+    font-weight: 700;
+  }
+
+  .menu-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    z-index: 1;
+  }
+
+  .rules-strip {
+    font-size: clamp(11px, 1.4vw, 13px);
+    color: #e2e8f0;
+    background: rgba(124, 58, 237, 0.28);
+    border: 1.5px solid rgba(192, 38, 211, 0.5);
+    border-radius: 14px;
+    padding: 7px 12px;
+    flex: 1;
+    min-width: 220px;
+  }
+  .rules-strip b { color: #fde047; }
+
+  .play-cta {
+    padding: 12px 24px;
+    font-size: 16px;
+    border-radius: 20px;
+  }
+
+  /* ================= PORTRAIT GAME BOARD ================= */
+  .portrait-shell {
+    width: min(100vw, calc(98dvh * 9 / 16), 450px);
+    height: min(98dvh, calc(100vw * 16 / 9));
+    max-height: 98dvh;
+    background: linear-gradient(180deg, #271b52 0%, #171235 45%, #0f0b24 100%);
+    border-radius: clamp(16px, 3vw, 28px);
+    border: 3.5px solid #fbbf24;
+    box-shadow:
+      0 0 0 3px rgba(124, 58, 237, 0.75),
+      0 0 35px rgba(30, 144, 255, 0.45),
+      0 20px 55px rgba(0, 0, 0, 0.85);
+    display: flex;
+    flex-direction: column;
+    padding: 8px;
+    gap: 6px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  @media (max-width: 460px) {
+    .screen { padding: 4px; }
+    .portrait-shell {
+      width: 100%;
+      height: 100dvh;
+      max-height: 100dvh;
+      border-radius: 18px;
+    }
+  }
+
+  .hud-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .hud-left, .hud-right {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .icon-btn {
+    width: 38px;
+    height: 38px;
+    border-radius: 13px;
+    font-size: 16px;
+    padding: 0;
+  }
+
+  .hud-pill {
+    background: linear-gradient(180deg, #31255e, #1a1338);
+    border: 2px solid #fbbf24;
+    box-shadow: inset 0 2px 6px rgba(255,255,255,0.2), 0 0 10px rgba(251, 191, 36, 0.3);
+    border-radius: 14px;
+    padding: 4px 10px;
+    text-align: center;
+    line-height: 1.15;
+  }
+  .hud-pill .lbl {
+    display: block;
+    font-size: 9px;
+    text-transform: uppercase;
+    color: #93c5fd;
+    font-weight: 800;
+  }
+  .hud-pill .val {
+    font-size: 15px;
+    font-weight: 900;
+    color: #fde047;
+  }
+
+  /* Canvas container fills remaining portrait height cleanly */
+  .stage-wrap {
+    flex: 1;
+    min-height: 0;
+    position: relative;
+    border-radius: 18px;
+    background: #100c26;
+    border: 2.5px solid rgba(56, 189, 248, 0.45);
+    box-shadow: inset 0 0 22px rgba(0, 0, 0, 0.85);
+    overflow: hidden;
+  }
+
+  canvas#gameCanvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    touch-action: none;
+  }
+
+  .hud-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .status-banner {
+    flex: 1;
+    background: rgba(15, 23, 42, 0.85);
+    border: 1.5px solid rgba(192, 38, 211, 0.55);
+    border-radius: 14px;
+    padding: 7px 10px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #e0f2fe;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .action-btn {
+    padding: 8px 13px;
+    font-size: 13px;
+    border-radius: 14px;
+    height: 38px;
+  }
+
+  /* ================= RESULT MODAL ================= */
+  .modal-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(8, 5, 22, 0.78);
+    backdrop-filter: blur(5px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    z-index: 20;
+    transition: opacity 0.22s ease;
+  }
+  .modal-backdrop.hidden {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .modal-card {
+    width: 100%;
+    max-width: 340px;
+    background: linear-gradient(175deg, #4c1d95 0%, #1e1b4b 60%, #0f172a 100%);
+    border: 3.5px solid #fbbf24;
+    border-radius: 26px;
+    padding: 22px 18px;
+    text-align: center;
+    box-shadow: 0 0 36px rgba(251, 191, 36, 0.5), 0 18px 40px rgba(0, 0, 0, 0.8);
+  }
+
+  .modal-emoji {
+    font-size: 46px;
+    margin-bottom: 4px;
+    filter: drop-shadow(0 4px 6px rgba(0,0,0,0.5));
+  }
+  .modal-card h2 {
+    margin: 0 0 6px;
+    font-size: 26px;
+    font-weight: 900;
+    color: #fde047;
+    text-shadow: 0 3px 4px rgba(0,0,0,0.6);
+  }
+  .modal-card p {
+    margin: 0 0 14px;
+    font-size: 14px;
+    color: #e2e8f0;
+    line-height: 1.4;
+  }
+  .modal-stars {
+    font-size: 30px;
+    letter-spacing: 6px;
+    margin-bottom: 14px;
+    color: #fde047;
+    text-shadow: 0 0 14px rgba(251, 191, 36, 0.8);
+  }
+  .modal-actions {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .modal-actions .glossy-btn {
+    padding: 11px 18px;
+    font-size: 15px;
+    min-width: 115px;
+  }
+</style>
+</head>
+<body>
+
+  <!-- ================= LEVEL-SELECT MENU (4:3 WHERE SPACE ALLOWS) ================= -->
+  <section id="menuScreen" class="screen">
+    <div class="menu-card">
+      <div class="menu-header">
+        <div class="title-badge">
+          <div class="crown-crest">👑</div>
+          <div class="title-text">
+            <h1>ROYAL RESCUE</h1>
+            <p>Clear Candies &bull; Drop the King &bull; Outsmart the Serpent</p>
+          </div>
+        </div>
+        <div class="menu-stats">
+          <div class="pill-stat">⭐ <span id="totalStars">0</span></div>
+          <button id="menuSoundBtn" class="glossy-btn btn-purple icon-btn" title="Toggle Sound">🔊</button>
+        </div>
+      </div>
+
+      <div id="levelGrid" class="level-grid-wrap"></div>
+
+      <div class="menu-footer">
+        <div class="rules-strip">
+          <b>Warning:</b> Every <b>invalid swap</b> reverses back and lets the <b>Snake</b> slither <b>1 step</b> closer! Valid matches &amp; chains never move the snake.
+        </div>
+        <button id="quickPlayBtn" class="glossy-btn btn-gold play-cta">▶ Play Next</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= PORTRAIT GAME BOARD ================= -->
+  <section id="gameScreen" class="screen hidden">
+    <div class="portrait-shell">
+      <div class="hud-top">
+        <div class="hud-left">
+          <button id="backMenuBtn" class="glossy-btn btn-purple icon-btn" title="Level Select">🏰</button>
+          <div class="hud-pill">
+            <span class="lbl">Level</span>
+            <span class="val" id="hudLevel">1</span>
+          </div>
+          <div class="hud-pill">
+            <span class="lbl">Score</span>
+            <span class="val" id="hudScore">0</span>
+          </div>
+        </div>
+        <div class="hud-right">
+          <div class="hud-pill" style="border-color:#fb7185;">
+            <span class="lbl" style="color:#fecdd3;">Serpent</span>
+            <span class="val" id="hudSnake" style="color:#4ade80;">0 / 5</span>
+          </div>
+          <button id="gameSoundBtn" class="glossy-btn btn-blue icon-btn" title="Sound">🔊</button>
+        </div>
+      </div>
+
+      <div class="stage-wrap">
+        <canvas id="gameCanvas"></canvas>
+
+        <div id="resultModal" class="modal-backdrop hidden">
+          <div class="modal-card">
+            <div class="modal-emoji" id="modalEmoji">👑</div>
+            <h2 id="modalTitle">King Rescued!</h2>
+            <div class="modal-stars" id="modalStars">★★★</div>
+            <p id="modalDesc">The King dropped safely through the golden castle gate!</p>
+            <div class="modal-actions">
+              <button id="modalMenuBtn" class="glossy-btn btn-purple">🏰 Levels</button>
+              <button id="modalRetryBtn" class="glossy-btn btn-blue">↻ Retry</button>
+              <button id="modalNextBtn" class="glossy-btn btn-green">Next ▶</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hud-bottom">
+        <div class="status-banner" id="statusBanner">Swipe candies below the King to rescue him!</div>
+        <button id="hintBtn" class="glossy-btn btn-gold action-btn">💡 Hint</button>
+        <button id="retryBtn" class="glossy-btn btn-red action-btn">↻</button>
+      </div>
+    </div>
+  </section>
+
+<script>
+(() => {
+  'use strict';
+
+  /* ========================================================================
+   *  CONSTANTS & PALETTE
+   * ======================================================================== */
+  const COLS = 7;
+  const ROWS = 9;
+  const TOTAL_LEVELS = 12;
+
+  const CELL = {
+    EMPTY: 0,
+    CANDY: 1,
+    ROCK: 2,
+    WALL: 3,
+    KING: 4
+  };
+
+  // Bright blue, purple, green, red, gold
+  const CANDY_TYPES = [
+    { id: 0, name: 'Red',    main: '#ef4444', light: '#fda4af', dark: '#991b1b', glow: 'rgba(239,68,68,0.55)',   shape: 'heart' },
+    { id: 1, name: 'Blue',   main: '#1e90ff', light: '#bae6fd', dark: '#1e3a8a', glow: 'rgba(30,144,255,0.55)',  shape: 'diamond' },
+    { id: 2, name: 'Green',  main: '#10b981', light: '#a7f3d0', dark: '#065f46', glow: 'rgba(16,185,129,0.55)',  shape: 'clover' },
+    { id: 3, name: 'Purple', main: '#9333ea', light: '#f0abfc', dark: '#4c1d95', glow: 'rgba(168,85,247,0.55)',  shape: 'hex' },
+    { id: 4, name: 'Gold',   main: '#f59e0b', light: '#fef08a', dark: '#92400e', glow: 'rgba(251,191,36,0.55)',  shape: 'sun' }
+  ];
+
+  const SPECIAL = {
+    NONE: 0,
+    STRIPE_H: 1,
+    STRIPE_V: 2,
+    BOMB: 3
+  };
+
+  const STATE = {
+    IDLE: 'IDLE',
+    SWAPPING: 'SWAPPING',
+    REVERSING: 'REVERSING',
+    SNAKE_ADVANCING: 'SNAKE_ADVANCING',
+    MATCHING: 'MATCHING',
+    FALLING: 'FALLING',
+    WIN: 'WIN',
+    LOSE: 'LOSE'
+  };
+
+  /* ========================================================================
+   *  WEB AUDIO SYNTH (LIGHTWEIGHT, ZERO EXTERNAL ASSETS)
+   * ======================================================================== */
+  const Sound = (() => {
+    let ctx = null;
+    let muted = localStorage.getItem('rr_muted') === '1';
+
+    function ensure() {
+      if (muted) return null;
+      if (!ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) ctx = new AC();
+      }
+      if (ctx && ctx.state === 'suspended') ctx.resume().catch(() => {});
+      return ctx;
+    }
+
+    function tone(freq, dur, type = 'sine', vol = 0.12, slide = null, delay = 0) {
+      const c = ensure();
+      if (!c) return;
+      const t = c.currentTime + delay;
+      const osc = c.createOscillator();
+      const g = c.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, t);
+      if (slide) osc.frequency.exponentialRampToValueAtTime(slide, t + dur);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(vol, t + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      osc.connect(g);
+      g.connect(c.destination);
+      osc.start(t);
+      osc.stop(t + dur + 0.02);
+    }
+
+    return {
+      isMuted: () => muted,
+      toggle: () => {
+        muted = !muted;
+        localStorage.setItem('rr_muted', muted ? '1' : '0');
+        return muted;
+      },
+      swap: () => tone(420, 0.09, 'triangle', 0.1, 560),
+      invalid: () => { tone(260, 0.12, 'sawtooth', 0.08, 170); },
+      snakeStep: () => {
+        tone(140, 0.18, 'sawtooth', 0.11, 95);
+        tone(220, 0.15, 'triangle', 0.08, 150, 0.06);
+      },
+      match: (chain = 1) => {
+        const base = 440 * Math.pow(1.12, Math.min(chain - 1, 6));
+        tone(base, 0.14, 'sine', 0.13, base * 1.35);
+        tone(base * 1.5, 0.12, 'triangle', 0.08, base * 1.8, 0.04);
+      },
+      rock: () => tone(180, 0.14, 'square', 0.1, 90),
+      kingStep: () => tone(520, 0.12, 'sine', 0.09, 680),
+      win: () => {
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(f, 0.24, 'triangle', 0.13, f * 1.02, i * 0.09));
+      },
+      lose: () => {
+        [330, 277, 233, 175].forEach((f, i) => tone(f, 0.24, 'sawtooth', 0.1, f * 0.9, i * 0.11));
+      }
+    };
+  })();
+
+  /* ========================================================================
+   *  PROGRESS STORAGE
+   * ======================================================================== */
+  function loadProgress() {
+    try {
+      const raw = JSON.parse(localStorage.getItem('rr_progress_v1') || '{}');
+      return {
+        unlocked: Math.max(1, Number(raw.unlocked) || 1),
+        stars: raw.stars || {}
+      };
+    } catch {
+      return { unlocked: 1, stars: {} };
+    }
+  }
+  function saveProgress(prog) {
+    localStorage.setItem('rr_progress_v1', JSON.stringify(prog));
+  }
+  let progress = loadProgress();
+
+  /* ========================================================================
+   *  SEEDED PRNG & PROCEDURAL LEVEL GENERATOR
+   * ======================================================================== */
+  function mulberry32(seed) {
+    let a = seed >>> 0;
+    return function () {
+      a |= 0;
+      a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function makeCandy(color, special = SPECIAL.NONE) {
+    return {
+      kind: CELL.CANDY,
+      color,
+      special,
+      x: 0, y: 0, // visual grid coordinates for smooth animation
+      scale: 1,
+      alpha: 1
+    };
+  }
+
+  function makeRock(hp = 1) {
+    return { kind: CELL.ROCK, hp, maxHp: hp, x: 0, y: 0, scale: 1, alpha: 1 };
+  }
+
+  function makeWall() {
+    return { kind: CELL.WALL };
+  }
+
+  function makeEmpty() {
+    return { kind: CELL.EMPTY };
+  }
+
+  function makeKing() {
+    return { kind: CELL.KING, x: 0, y: 0, scale: 1, squashX: 1, squashY: 1, mood: 'normal' };
+  }
+
+  /**
+   * Generates a procedural castle layout, breakable rocks, and guaranteed rescue path.
+   */
+  function generateLevel(levelNum) {
+    const rng = mulberry32(levelNum * 9773 + 1337);
+    const maxSnakeSteps = Math.max(4, 6 - Math.floor((levelNum - 1) / 4)); // 6 down to 4 steps
+
+    const startCol = 1 + Math.floor(rng() * (COLS - 2));
+    const exitCol = 1 + Math.floor(rng() * (COLS - 2));
+
+    // 1. Carve guaranteed monotonic rescue path from (startCol, 0) to (exitCol, ROWS - 1)
+    const pathSet = new Set();
+    const pathList = [];
+    const key = (c, r) => `${c},${r}`;
+    const addPath = (c, r) => {
+      const k = key(c, r);
+      if (!pathSet.has(k)) {
+        pathSet.add(k);
+        pathList.push({ c, r });
+      }
+    };
+
+    let curC = startCol;
+    addPath(curC, 0);
+
+    for (let r = 0; r < ROWS - 1; r++) {
+      // Optionally step sideways along castle ledges
+      const shouldStep = (r > 0 && r < ROWS - 1 && (curC !== exitCol && rng() < 0.45)) || (r === 2 && levelNum >= 2 && rng() < 0.5);
+      if (shouldStep) {
+        let dir = curC < exitCol ? 1 : (curC > exitCol ? -1 : (curC > 1 ? -1 : 1));
+        const steps = (Math.abs(exitCol - curC) >= 2 && rng() < 0.5) ? 2 : 1;
+        for (let s = 0; s < steps; s++) {
+          const nc = curC + dir;
+          if (nc >= 0 && nc < COLS) {
+            curC = nc;
+            addPath(curC, r);
+          }
+        }
+      }
+      // Drop straight down
+      addPath(curC, r + 1);
+    }
+
+    // Align to exitCol at bottom row
+    while (curC !== exitCol) {
+      curC += curC < exitCol ? 1 : -1;
+      addPath(curC, ROWS - 1);
+    }
+
+    // Protect cells immediately around horizontal turns so candies can fall & match cleanly
+    const protectedSet = new Set(pathSet);
+    for (const p of pathList) {
+      // Keep 1 horizontal neighbor open when possible for matchability
+      if (p.c - 1 >= 0 && rng() < 0.7) protectedSet.add(key(p.c - 1, p.r));
+      if (p.c + 1 < COLS && rng() < 0.7) protectedSet.add(key(p.c + 1, p.r));
+    }
+
+    // 2. Build grid with stone castle walls outside the rescue path
+    const grid = Array.from({ length: ROWS }, () => Array.from({ length: COLS }, () => makeEmpty()));
+
+    const wallTarget = Math.min(16, 4 + Math.floor(levelNum * 1.1));
+    let wallsPlaced = 0;
+
+    // Symmetric or buttress wall candidates
+    const candidates = [];
+    for (let r = 1; r < ROWS - 1; r++) {
+      for (let c = 0; c < COLS; c++) {
+        if (!protectedSet.has(key(c, r))) {
+          candidates.push({ c, r });
+        }
+      }
+    }
+    // Shuffle candidates
+    for (let i = candidates.length - 1; i > 0; i--) {
+      const j = Math.floor(rng() * (i + 1));
+      [candidates[i], candidates[j]] = [candidates[j], candidates[i]];
+    }
+
+    for (const cand of candidates) {
+      if (wallsPlaced >= wallTarget) break;
+      // Avoid creating enclosed 1x1 or 2-cell candy pockets: test placing wall and verify BFS candy regions >= 4
+      grid[cand.r][cand.c] = makeWall();
+      if (hasTinyPlayablePocket(grid)) {
+        grid[cand.r][cand.c] = makeEmpty();
+      } else {
+        wallsPlaced++;
+      }
+    }
+
+    // 3. Place breakable rocks along the rescue path & flanking points
+    const rockTarget = Math.min(7, 2 + Math.floor(levelNum * 0.55));
+    let rocksPlaced = 0;
+    const rockCandidates = pathList.filter(p => !(p.c === startCol && p.r === 0) && p.r >= 2 && p.r <= ROWS - 2);
+    for (let i = rockCandidates.length - 1; i > 0; i--) {
+      const j = Math.floor(rng() * (i + 1));
+      [rockCandidates[i], rockCandidates[j]] = [rockCandidates[j], rockCandidates[i]];
+    }
+    for (const rc of rockCandidates) {
+      if (rocksPlaced >= rockTarget) break;
+      // Ensure at least 2 non-wall neighbors so matches can easily break this rock
+      let openNeighbors = 0;
+      for (const [dc, dr] of [[1,0],[-1,0],[0,1],[0,-1]]) {
+        const nc = rc.c + dc, nr = rc.r + dr;
+        if (nc >= 0 && nc < COLS && nr >= 0 && nr < ROWS && grid[nr][nc].kind !== CELL.WALL && grid[nr][nc].kind !== CELL.ROCK) {
+          openNeighbors++;
+        }
+      }
+      if (openNeighbors >= 2) {
+        const hp = (levelNum >= 4 && rng() < 0.35) ? 2 : 1;
+        grid[rc.r][rc.c] = makeRock(hp);
+        rocksPlaced++;
+      }
+    }
+
+    // 4. Place King at top of path
+    grid[0][startCol] = makeKing();
+
+    // 5. Fill remaining empty cells with candies (no initial 3-matches, guaranteed valid move)
+    fillInitialCandies(grid, rng);
+
+    // Sync visual coordinates
+    for (let r = 0; r < ROWS; r++) {
+      for (let c = 0; c < COLS; c++) {
+        const cell = grid[r][c];
+        if (cell.kind === CELL.CANDY || cell.kind === CELL.ROCK || cell.kind === CELL.KING) {
+          cell.x = c;
+          cell.y = r;
+        }
+      }
+    }
+
+    return {
+      levelNum,
+      grid,
+      kingCol: startCol,
+      kingRow: 0,
+      exitCol,
+      maxSnakeSteps,
+      pathSet
+    };
+  }
+
+  function hasTinyPlayablePocket(grid) {
+    const seen = Array.from({ length: ROWS }, () => Array(COLS).fill(false));
+    for (let r = 0; r < ROWS; r++) {
+      for (let c = 0; c < COLS; c++) {
+        if (grid[r][c].kind === CELL.WALL || seen[r][c]) continue;
+        // BFS component
+        let size = 0;
+        const q = [[c, r]];
+        seen[r][c] = true;
+        while (q.length) {
+          const [cc, rr] = q.pop();
+          size++;
+          for (const [dc, dr] of [[1,0],[-1,0],[0,1],[0,-1]]) {
+            const nc = cc + dc, nr = rr + dr;
+            if (nc >= 0 && nc < COLS && nr >= 0 && nr < ROWS && !seen[nr][nc] && grid[nr][nc].kind !== CELL.WALL) {
+              seen[nr][nc] = true;
+              q.push([nc, nr]);
+            }
+          }
+        }
+        if (size < 6) return true;
+      }
+    }
+    return false;
+  }
+
+  function fillInitialCandies(grid, rng) {
+    for (let attempt = 0; attempt < 25; attempt++) {
+      for (let r = 0; r < ROWS; r++) {
+        for (let c = 0; c < COLS; c++) {
+          const cell = grid[r][c];
+          if (cell.kind === CELL.WALL || cell.kind === CELL.ROCK || cell.kind === CELL.KING) continue;
+
+          const forbidden = new Set();
+          if (c >= 2 && grid[r][c-1].kind === CELL.CANDY && grid[r][c-2].kind === CELL.CANDY && grid[r][c-1].color === grid[r][c-2].color) {
+            forbidden.add(grid[r][c-1].color);
+          }
+          if (r >= 2 && grid[r-1][c].kind === CELL.CANDY && grid[r-2][c].kind === CELL.CANDY && grid[r-1][c].color === grid[r-2][c].color) {
+            forbidden.add(grid[r-1][c].color);
+          }
+          const avail = CANDY_TYPES.map(t => t.id).filter(id => !forbidden.has(id));
+          const chosen = avail.length ? avail[Math.floor(rng() * avail.length)] : Math.floor(rng() * CANDY_TYPES.length);
+          grid[r][c] = makeCandy(chosen);
+        }
+      }
+      if (findAllValidMoves(grid).length > 0) return;
+    }
+  }
+
+  /* ========================================================================
+   *  MATCH-3 ENGINE HELPERS (MATCH DETECTION, HINTS, SHUFFLE, GRAVITY)
+   * ======================================================================== */
+  function findMatches(grid) {
+    const hRuns = [];
+    const vRuns = [];
+
+    // Horizontal runs
+    for (let r = 0; r < ROWS; r++) {
+      let c = 0;
+      while (c < COLS) {
+        if (grid[r][c].kind !== CELL.CANDY) { c++; continue; }
+        const color = grid[r][c].color;
+        let end = c + 1;
+        while (end < COLS && grid[r][end].kind === CELL.CANDY && grid[r][end].color === color) end++;
+        if (end - c >= 3) {
+          const cells = [];
+          for (let k = c; k < end; k++) cells.push({ c: k, r });
+          hRuns.push({ cells, color, dir: 'h' });
+        }
+        c = end;
+      }
+    }
+
+    // Vertical runs
+    for (let c = 0; c < COLS; c++) {
+      let r = 0;
+      while (r < ROWS) {
+        if (grid[r][c].kind !== CELL.CANDY) { r++; continue; }
+        const color = grid[r][c].color;
+        let end = r + 1;
+        while (end < ROWS && grid[end][c].kind === CELL.CANDY && grid[end][c].color === color) end++;
+        if (end - r >= 3) {
+          const cells = [];
+          for (let k = r; k < end; k++) cells.push({ c, r: k });
+          vRuns.push({ cells, color, dir: 'v' });
+        }
+        r = end;
+      }
+    }
+
+    // Merge intersecting runs of same color into match groups
+    const allRuns = [...hRuns, ...vRuns];
+    const groups = [];
+    const used = new Array(allRuns.length).fill(false);
+
+    for (let i = 0; i < allRuns.length; i++) {
+      if (used[i]) continue;
+      used[i] = true;
+      const groupCells = new Map();
+      let hasH = allRuns[i].dir === 'h';
+      let hasV = allRuns[i].dir === 'v';
+      allRuns[i].cells.forEach(p => groupCells.set(`${p.c},${p.r}`, p));
+
+      let changed = true;
+      while (changed) {
+        changed = false;
+        for (let j = 0; j < allRuns.length; j++) {
+          if (used[j] || allRuns[j].color !== allRuns[i].color) continue;
+          const overlaps = allRuns[j].cells.some(p => groupCells.has(`${p.c},${p.r}`));
+          if (overlaps) {
+            used[j] = true;
+            if (allRuns[j].dir === 'h') hasH = true;
+            if (allRuns[j].dir === 'v') hasV = true;
+            allRuns[j].cells.forEach(p => groupCells.set(`${p.c},${p.r}`, p));
+            changed = true;
+          }
+        }
+      }
+
+      groups.push({
+        color: allRuns[i].color,
+        cells: Array.from(groupCells.values()),
+        isCross: hasH && hasV,
+        maxLen: groupCells.size,
+        hOnly: hasH && !hasV,
+        vOnly: hasV && !hasH
+      });
+    }
+
+    return groups;
+  }
+
+  function findAllValidMoves(grid) {
+    const moves = [];
+    const trySwap = (c1, r1, c2, r2) => {
+      const a = grid[r1][c1], b = grid[r2][c2];
+      if (a.kind !== CELL.CANDY || b.kind !== CELL.CANDY) return;
+      if (a.color === b.color && a.special === SPECIAL.NONE && b.special === SPECIAL.NONE) return;
+      grid[r1][c1] = b;
+      grid[r2][c2] = a;
+      const matched = (a.special === SPECIAL.BOMB || b.special === SPECIAL.BOMB) || findMatches(grid).length > 0;
+      grid[r1][c1] = a;
+      grid[r2][c2] = b;
+      if (matched) moves.push({ c1, r1, c2, r2 });
+    };
+
+    for (let r = 0; r < ROWS; r++) {
+      for (let c = 0; c < COLS; c++) {
+        if (c + 1 < COLS) trySwap(c, r, c + 1, r);
+        if (r + 1 < ROWS) trySwap(c, r, c, r + 1);
+      }
+    }
+    return moves;
+  }
+
+  function shuffleCandies(grid) {
+    const coords = [];
+    const candies = [];
+    for (let r = 0; r < ROWS; r++) {
+      for (let c = 0; c < COLS; c++) {
+        if (grid[r][c].kind === CELL.CANDY) {
+          coords.push({ c, r });
+          candies.push(grid[r][c]);
+        }
+      }
+    }
+    for (let attempt = 0; attempt < 30; attempt++) {
+      for (let i = candies.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [candies[i], candies[j]] = [candies[j], candies[i]];
+      }
+      coords.forEach((p, idx) => {
+        grid[p.r][p.c] = candies[idx];
+        candies[idx].x = p.c;
+        candies[idx].y = p.r;
+      });
+      if (findMatches(grid).length === 0 && findAllValidMoves(grid).length > 0) return;
+    }
+  }
+
+  /* ========================================================================
+   *  CACHED 3D-STYLE GLOSSY SPRITE RENDERER (OFFSCREEN CANVAS)
+   * ======================================================================== */
+  const SpriteCache = {
+    tileSize: 0,
+    dpr: 1,
+    candies: {},
+    rocks: {},
+    wallTile: null,
+
+    ensure(tileSize, dpr) {
+      if (Math.abs(this.tileSize - tileSize) < 0.5 && this.dpr === dpr) return;
+      this.tileSize = tileSize;
+      this.dpr = dpr;
+      this.candies = {};
+      for (const ct of CANDY_TYPES) {
+        for (const sp of [SPECIAL.NONE, SPECIAL.STRIPE_H, SPECIAL.STRIPE_V, SPECIAL.BOMB]) {
+          this.candies[`${ct.id}_${sp}`] = this.renderCandy(ct, sp, tileSize, dpr);
+        }
+      }
+      this.rocks[1] = this.renderRock(1, tileSize, dpr);
+      this.rocks[2] = this.renderRock(2, tileSize, dpr);
+      this.wallTile = this.renderWall(tileSize, dpr);
+    },
+
+    makeCanvas(w, h, dpr) {
+      const cv = document.createElement('canvas');
+      cv.width = Math.ceil(w * dpr);
+      cv.height = Math.ceil(h * dpr);
+      const ctx = cv.getContext('2d');
+      ctx.scale(dpr, dpr);
+      return { cv, ctx };
+    },
+
+    traceCandyShape(ctx, shape, cx, cy, r) {
+      ctx.beginPath();
+      if (shape === 'sun') {
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      } else if (shape === 'diamond') {
+        // Rounded diamond / cushion gem
+        const d = r * 1.04;
+        ctx.moveTo(cx, cy - d);
+        ctx.quadraticCurveTo(cx + d * 0.55, cy - d * 0.55, cx + d, cy);
+        ctx.quadraticCurveTo(cx + d * 0.55, cy + d * 0.55, cx, cy + d);
+        ctx.quadraticCurveTo(cx - d * 0.55, cy + d * 0.55, cx - d, cy);
+        ctx.quadraticCurveTo(cx - d * 0.55, cy - d * 0.55, cx, cy - d);
+      } else if (shape === 'hex') {
+        // Rounded hexagon
+        for (let i = 0; i < 6; i++) {
+          const a = (Math.PI / 3) * i - Math.PI / 6;
+          const aNext = (Math.PI / 3) * (i + 1) - Math.PI / 6;
+          const x1 = cx + Math.cos(a) * r;
+          const y1 = cy + Math.sin(a) * r;
+          const x2 = cx + Math.cos(aNext) * r;
+          const y2 = cy + Math.sin(aNext) * r;
+          const mx = (x1 + x2) * 0.5, my = (y1 + y2) * 0.5;
+          if (i === 0) ctx.moveTo(mx, my);
+          const aPrev = (Math.PI / 3) * (i - 1) - Math.PI / 6;
+          const xp = cx + Math.cos(aPrev) * r;
+          const yp = cy + Math.sin(aPrev) * r;
+          ctx.quadraticCurveTo(x1, y1, (x1 + x2) * 0.5, (y1 + y2) * 0.5);
+        }
+      } else if (shape === 'clover') {
+        // Soft rounded cushion square
+        const s = r * 0.9;
+        const cr = r * 0.44;
+        ctx.roundRect(cx - s, cy - s, s * 2, s * 2, cr);
+      } else {
+        // Heart / Apple-drop rounded gem
+        const s = r * 0.95;
+        ctx.moveTo(cx, cy + s * 0.96);
+        ctx.bezierCurveTo(cx - s * 1.35, cy + s * 0.25, cx - s * 1.05, cy - s * 0.95, cx, cy - s * 0.45);
+        ctx.bezierCurveTo(cx + s * 1.05, cy - s * 0.95, cx + s * 1.35, cy + s * 0.25, cx, cy + s * 0.96);
+      }
+      ctx.closePath();
+    },
+
+    renderCandy(ct, special, size, dpr) {
+      const { cv, ctx } = this.makeCanvas(size, size, dpr);
+      const cx = size / 2, cy = size / 2;
+      const r = size * 0.39;
+
+      // Soft drop shadow
+      ctx.save();
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.55)';
+      ctx.shadowBlur = size * 0.12;
+      ctx.shadowOffsetY = size * 0.06;
+      this.traceCandyShape(ctx, ct.shape, cx, cy, r);
+      ctx.fillStyle = ct.dark;
+      ctx.fill();
+      ctx.restore();
+
+      // Rich 3D body gradient
+      ctx.save();
+      this.traceCandyShape(ctx, ct.shape, cx, cy, r);
+      const grad = ctx.createRadialGradient(cx - r * 0.32, cy - r * 0.38, r * 0.1, cx, cy + r * 0.15, r * 1.15);
+      grad.addColorStop(0, ct.light);
+      grad.addColorStop(0.32, ct.main);
+      grad.addColorStop(0.85, ct.dark);
+      grad.addColorStop(1, '#180c24');
+      ctx.fillStyle = grad;
+      ctx.fill();
+      ctx.clip();
+
+      // Inner jewel facet / colourful bottom reflection
+      const refl = ctx.createLinearGradient(cx, cy, cx, cy + r);
+      refl.addColorStop(0, 'rgba(255,255,255,0)');
+      refl.addColorStop(0.65, 'rgba(255,255,255,0.06)');
+      refl.addColorStop(1, 'rgba(255,255,255,0.42)');
+      ctx.fillStyle = refl;
+      ctx.fillRect(0, 0, size, size);
+
+      // Special candy patterns (Stripes or Crown Bomb)
+      if (special === SPECIAL.STRIPE_H || special === SPECIAL.STRIPE_V) {
+        ctx.save();
+        ctx.translate(cx, cy);
+        if (special === SPECIAL.STRIPE_V) ctx.rotate(Math.PI / 2);
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+        for (let y = -r * 0.55; y <= r * 0.6; y += r * 0.45) {
+          ctx.fillRect(-r * 1.1, y - r * 0.08, r * 2.2, r * 0.16);
+        }
+        ctx.restore();
+      } else if (special === SPECIAL.BOMB) {
+        // Golden star core
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.fillStyle = '#fef08a';
+        ctx.strokeStyle = '#fff';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        for (let i = 0; i < 10; i++) {
+          const rad = i % 2 === 0 ? r * 0.56 : r * 0.24;
+          const a = (Math.PI / 5) * i - Math.PI / 2;
+          if (i === 0) ctx.moveTo(Math.cos(a) * rad, Math.sin(a) * rad);
+          else ctx.lineTo(Math.cos(a) * rad, Math.sin(a) * rad);
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      } else {
+        // Subtle inner cut facet
+        this.traceCandyShape(ctx, ct.shape, cx, cy + r * 0.05, r * 0.56);
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.28)';
+        ctx.lineWidth = Math.max(1.2, size * 0.03);
+        ctx.stroke();
+      }
+
+      // Top glossy curved highlight
+      ctx.beginPath();
+      ctx.ellipse(cx - r * 0.16, cy - r * 0.42, r * 0.48, r * 0.22, -0.32, 0, Math.PI * 2);
+      const shine = ctx.createLinearGradient(0, cy - r * 0.7, 0, cy - r * 0.1);
+      shine.addColorStop(0, 'rgba(255, 255, 255, 0.92)');
+      shine.addColorStop(1, 'rgba(255, 255, 255, 0.08)');
+      ctx.fillStyle = shine;
+      ctx.fill();
+
+      // Tiny secondary sparkle dot
+      ctx.beginPath();
+      ctx.arc(cx + r * 0.36, cy - r * 0.32, r * 0.1, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(255,255,255,0.85)';
+      ctx.fill();
+      ctx.restore();
+
+      // Crisp glossy rim
+      this.traceCandyShape(ctx, ct.shape, cx, cy, r);
+      ctx.strokeStyle = special === SPECIAL.BOMB ? '#fde047' : 'rgba(255,255,255,0.5)';
+      ctx.lineWidth = special === SPECIAL.NONE ? 1.5 : 2.3;
+      ctx.stroke();
+
+      return cv;
+    },
+
+    renderRock(hp, size, dpr) {
+      const { cv, ctx } = this.makeCanvas(size, size, dpr);
+      const pad = size * 0.07;
+      const w = size - pad * 2;
+      const rad = size * 0.18;
+
+      ctx.save();
+      ctx.shadowColor = 'rgba(0,0,0,0.55)';
+      ctx.shadowBlur = size * 0.1;
+      ctx.shadowOffsetY = size * 0.05;
+      ctx.beginPath();
+      ctx.roundRect(pad, pad, w, w, rad);
+      const g = ctx.createLinearGradient(pad, pad, pad + w, pad + w);
+      g.addColorStop(0, hp === 2 ? '#94a3b8' : '#78716c');
+      g.addColorStop(0.5, hp === 2 ? '#475569' : '#57534e');
+      g.addColorStop(1, '#1e293b');
+      ctx.fillStyle = g;
+      ctx.fill();
+      ctx.restore();
+
+      // Stone texture speckles & bevel
+      ctx.beginPath();
+      ctx.roundRect(pad + 2, pad + 2, w - 4, w - 4, rad * 0.85);
+      ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      // Gold/mossy veins or cracks
+      ctx.strokeStyle = hp === 1 ? '#1c1917' : '#fbbf24';
+      ctx.lineWidth = hp === 1 ? 2.4 : 1.8;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(size * 0.25, size * 0.3);
+      ctx.lineTo(size * 0.48, size * 0.48);
+      ctx.lineTo(size * 0.72, size * 0.36);
+      ctx.moveTo(size * 0.48, size * 0.48);
+      ctx.lineTo(size * 0.56, size * 0.75);
+      if (hp === 1) {
+        ctx.moveTo(size * 0.28, size * 0.68);
+        ctx.lineTo(size * 0.48, size * 0.48);
+      }
+      ctx.stroke();
+
+      // HP badge
+      if (hp === 2) {
+        ctx.fillStyle = '#fbbf24';
+        ctx.beginPath();
+        ctx.arc(size * 0.74, size * 0.26, size * 0.13, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#1e1b4b';
+        ctx.font = `900 ${Math.round(size * 0.17)}px sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('2', size * 0.74, size * 0.27);
+      }
+      return cv;
+    },
+
+    renderWall(size, dpr) {
+      const { cv, ctx } = this.makeCanvas(size, size, dpr);
+      const g = ctx.createLinearGradient(0, 0, size, size);
+      g.addColorStop(0, '#4c4675');
+      g.addColorStop(0.5, '#312b54');
+      g.addColorStop(1, '#1d1936');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, size, size);
+
+      // Ashlar stone brick mortar lines
+      ctx.strokeStyle = 'rgba(12, 9, 28, 0.75)';
+      ctx.lineWidth = Math.max(1.5, size * 0.035);
+      ctx.beginPath();
+      ctx.moveTo(0, size * 0.5);
+      ctx.lineTo(size, size * 0.5);
+      ctx.moveTo(size * 0.5, 0);
+      ctx.lineTo(size * 0.5, size * 0.5);
+      ctx.moveTo(size * 0.22, size * 0.5);
+      ctx.lineTo(size * 0.22, size);
+      ctx.moveTo(size * 0.78, size * 0.5);
+      ctx.lineTo(size * 0.78, size);
+      ctx.stroke();
+
+      // Subtle brick top highlight
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(1.5, 1.5, size - 3, size * 0.5 - 3);
+      return cv;
+    }
+  };
+
+  /* ========================================================================
+   *  GAME ENGINE & RENDER LOOP
+   * ======================================================================== */
+  const canvas = document.getElementById('gameCanvas');
+  const ctx = canvas.getContext('2d');
+
+  let game = null;
+  let particles = [];
+  let floatingTexts = [];
+  let selectedCell = null;
+  let hintPair = null;
+  let idleTimer = 0;
+  let pointerState = null;
+
+  // Layout metrics calculated on resize
+  let layout = {
+    w: 360, h: 560, dpr: 1,
+    rampartH: 88,
+    exitH: 40,
+    tile: 46,
+    boardX: 16,
+    boardY: 96,
+    boardW: 322,
+    boardH: 414
+  };
+
+  function resizeCanvas() {
+    const rect = canvas.parentElement.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+    canvas.width = Math.round(rect.width * dpr);
+    canvas.height = Math.round(rect.height * dpr);
+
+    const w = rect.width;
+    const h = rect.height;
+    const rampartH = Math.max(72, Math.min(96, h * 0.165));
+    const exitH = Math.max(34, Math.min(46, h * 0.075));
+    const availH = h - rampartH - exitH - 14;
+    const availW = w - 16;
+    const tile = Math.floor(Math.min(availW / COLS, availH / ROWS));
+    const boardW = tile * COLS;
+    const boardH = tile * ROWS;
+    const boardX = Math.floor((w - boardW) / 2);
+    const boardY = Math.floor(rampartH + (availH - boardH) * 0.45);
+
+    layout = { w, h, dpr, rampartH, exitH, tile, boardX, boardY, boardW, boardH };
+    SpriteCache.ensure(tile, dpr);
+  }
+
+  function startLevel(levelNum) {
+    const lvl = generateLevel(levelNum);
+    game = {
+      levelNum,
+      grid: lvl.grid,
+      kingCol: lvl.kingCol,
+      kingRow: lvl.kingRow,
+      exitCol: lvl.exitCol,
+      snakeSteps: 0,
+      snakeVisualPos: 0,
+      maxSnakeSteps: lvl.maxSnakeSteps,
+      score: 0,
+      invalidSwaps: 0,
+      chainCount: 0,
+      state: STATE.IDLE,
+      anim: null,
+      time: 0,
+      kingDropPhase: false
+    };
+    particles = [];
+    floatingTexts = [];
+    selectedCell = null;
+    hintPair = null;
+    idleTimer = 0;
+
+    document.getElementById('hudLevel').textContent = levelNum;
+    updateHUD();
+    setBanner('Clear candies under the King! Beware invalid swaps.');
+    document.getElementById('resultModal').classList.add('hidden');
+    showScreen('gameScreen');
+    requestAnimationFrame(() => resizeCanvas());
+  }
+
+  function updateHUD() {
+    if (!game) return;
+    document.getElementById('hudScore').textContent = game.score;
+    const el = document.getElementById('hudSnake');
+    el.textContent = `${game.snakeSteps} / ${game.maxSnakeSteps}`;
+    const ratio = game.snakeSteps / game.maxSnakeSteps;
+    el.style.color = ratio >= 0.75 ? '#fb7185' : (ratio >= 0.45 ? '#fde047' : '#4ade80');
+  }
+
+  function setBanner(msg) {
+    document.getElementById('statusBanner').textContent = msg;
+  }
+
+  /* ========================================================================
+   *  SWAP, MATCH, GRAVITY, KING & SNAKE STATE MACHINE
+   * ======================================================================== */
+  function attemptSwap(c1, r1, c2, r2) {
+    if (!game || game.state !== STATE.IDLE) return;
+    if (c2 < 0 || c2 >= COLS || r2 < 0 || r2 >= ROWS) return;
+    if (Math.abs(c1 - c2) + Math.abs(r1 - r2) !== 1) return;
+
+    const a = game.grid[r1][c1];
+    const b = game.grid[r2][c2];
+    if (a.kind !== CELL.CANDY || b.kind !== CELL.CANDY) return;
+
+    selectedCell = null;
+    hintPair = null;
+    idleTimer = 0;
+    Sound.swap();
+
+    // Perform logical swap first & animate visual swap
+    game.grid[r1][c1] = b;
+    game.grid[r2][c2] = a;
+
+    game.state = STATE.SWAPPING;
+    game.anim = {
+      type: 'swap',
+      c1, r1, c2, r2,
+      a, b,
+      elapsed: 0,
+      duration: 0.19
+    };
+  }
+
+  function finishSwap() {
+    const { c1, r1, c2, r2, a, b } = game.anim;
+    const bombTriggered = (a.special === SPECIAL.BOMB || b.special === SPECIAL.BOMB);
+    const groups = findMatches(game.grid);
+
+    if (!bombTriggered && groups.length === 0) {
+      // INVALID SWAP -> Reverse the invalid swap FIRST!
+      Sound.invalid();
+      setBanner('Invalid swap! Reversing...');
+      game.grid[r1][c1] = a;
+      game.grid[r2][c2] = b;
+      game.state = STATE.REVERSING;
+      game.anim = {
+        type: 'reverse',
+        c1, r1, c2, r2,
+        a, b,
+        elapsed: 0,
+        duration: 0.2
+      };
+      return;
+    }
+
+    // VALID SWAP -> Snake does NOT move!
+    game.chainCount = 0;
+    processMatches(groups, { c1, r1, c2, r2 });
+  }
+
+  function startSnakeAdvance() {
+    game.invalidSwaps++;
+    game.snakeSteps += 1;
+    updateHUD();
+    Sound.snakeStep();
+    setBanner(`Serpent slithered 1 step closer! (${game.snakeSteps}/${game.maxSnakeSteps})`);
+
+    game.state = STATE.SNAKE_ADVANCING;
+    game.anim = {
+      type: 'snake',
+      from: game.snakeVisualPos,
+      to: game.snakeSteps,
+      elapsed: 0,
+      duration: 0.42
+    };
+  }
+
+  function processMatches(groups, swapInfo = null) {
+    game.chainCount++;
+    const toClear = new Set();
+    const spawnSpecials = [];
+    const k = (c, r) => `${c},${r}`;
+
+    // Handle Prism Bomb swapped with another candy
+    if (swapInfo) {
+      const { c1, r1, c2, r2 } = swapInfo;
+      const cellA = game.grid[r1][c1];
+      const cellB = game.grid[r2][c2];
+      if (cellA.kind === CELL.CANDY && cellA.special === SPECIAL.BOMB) {
+        toClear.add(k(c1, r1));
+        triggerColorBlast(cellB.color, toClear);
+      }
+      if (cellB.kind === CELL.CANDY && cellB.special === SPECIAL.BOMB) {
+        toClear.add(k(c2, r2));
+        triggerColorBlast(cellA.color, toClear);
+      }
+    }
+
+    // Collect match group cells & spawn specials on 4/5 matches
+    for (const g of groups) {
+      let spawnPos = g.cells[Math.floor(g.cells.length / 2)];
+      if (swapInfo) {
+        const hit = g.cells.find(p => (p.c === swapInfo.c1 && p.r === swapInfo.r1) || (p.c === swapInfo.c2 && p.r === swapInfo.r2));
+        if (hit) spawnPos = hit;
+      }
+
+      if (g.isCross || g.maxLen >= 5) {
+        spawnSpecials.push({ c: spawnPos.c, r: spawnPos.r, color: g.color, special: SPECIAL.BOMB });
+      } else if (g.maxLen === 4) {
+        spawnSpecials.push({
+          c: spawnPos.c, r: spawnPos.r, color: g.color,
+          special: g.hOnly ? SPECIAL.STRIPE_V : SPECIAL.STRIPE_H
+        });
+      }
+
+      g.cells.forEach(p => toClear.add(k(p.c, p.r)));
+    }
+
+    // Expand special candies caught in clear set (chain activation)
+    const expanded = new Set(toClear);
+    const queue = Array.from(toClear).map(s => {
+      const [c, r] = s.split(',').map(Number);
+      return { c, r };
+    });
+
+    while (queue.length) {
+      const { c, r } = queue.pop();
+      const cell = game.grid[r][c];
+      if (!cell || cell.kind !== CELL.CANDY) continue;
+      if (cell.special === SPECIAL.STRIPE_H) {
+        for (let cc = 0; cc < COLS; cc++) {
+          if (game.grid[r][cc].kind === CELL.CANDY && !expanded.has(k(cc, r))) {
+            expanded.add(k(cc, r));
+            queue.push({ c: cc, r });
+          } else if (game.grid[r][cc].kind === CELL.ROCK) {
+            expanded.add(k(cc, r));
+          }
+        }
+      } else if (cell.special === SPECIAL.STRIPE_V) {
+        for (let rr = 0; rr < ROWS; rr++) {
+          if (game.grid[rr][c].kind === CELL.CANDY && !expanded.has(k(c, rr))) {
+            expanded.add(k(c, rr));
+            queue.push({ c, r: rr });
+          } else if (game.grid[rr][c].kind === CELL.ROCK) {
+            expanded.add(k(c, rr));
+          }
+        }
+      } else if (cell.special === SPECIAL.BOMB && !swapInfo) {
+        triggerColorBlast(cell.color, expanded);
+      }
+    }
+
+    // Damage rocks adjacent to any matched candy
+    const rocksHit = new Set();
+    for (const s of expanded) {
+      const [c, r] = s.split(',').map(Number);
+      if (game.grid[r][c].kind === CELL.ROCK) rocksHit.add(s);
+      for (const [dc, dr] of [[1,0],[-1,0],[0,1],[0,-1]]) {
+        const nc = c + dc, nr = r + dr;
+        if (nc >= 0 && nc < COLS && nr >= 0 && nr < ROWS && game.grid[nr][nc].kind === CELL.ROCK) {
+          rocksHit.add(k(nc, nr));
+        }
+      }
+    }
+
+    Sound.match(game.chainCount);
+    if (rocksHit.size > 0) Sound.rock();
+
+    const pts = expanded.size * 30 * game.chainCount + rocksHit.size * 75;
+    game.score += pts;
+    updateHUD();
+
+    if (game.chainCount > 1) {
+      setBanner(`Chain x${game.chainCount}! (+${pts} pts — Snake stays put!)`);
+      addFloatingText(layout.boardX + layout.boardW / 2, layout.boardY + layout.boardH * 0.35, `CHAIN x${game.chainCount}!`, '#fde047');
+    } else {
+      setBanner(`Nice match! (+${pts} pts)`);
+    }
+
+    // Spawn burst particles & clear grid
+    const clearingCells = [];
+    for (const s of expanded) {
+      const [c, r] = s.split(',').map(Number);
+      const cell = game.grid[r][c];
+      if (cell.kind === CELL.CANDY) {
+        clearingCells.push({ c, r, color: CANDY_TYPES[cell.color].main });
+        spawnBurst(c, r, CANDY_TYPES[cell.color].light, 9);
+        game.grid[r][c] = makeEmpty();
+      }
+    }
+
+    for (const s of rocksHit) {
+      const [c, r] = s.split(',').map(Number);
+      const rock = game.grid[r][c];
+      if (rock.kind === CELL.ROCK) {
+        rock.hp -= 1;
+        spawnBurst(c, r, '#cbd5e1', 10);
+        if (rock.hp <= 0) {
+          game.grid[r][c] = makeEmpty();
+        }
+      }
+    }
+
+    // Place newly created special candies
+    for (const sp of spawnSpecials) {
+      const candy = makeCandy(sp.color, sp.special);
+      candy.x = sp.c;
+      candy.y = sp.r;
+      candy.scale = 0.2;
+      game.grid[sp.r][sp.c] = candy;
+    }
+
+    game.state = STATE.MATCHING;
+    game.anim = {
+      type: 'match',
+      elapsed: 0,
+      duration: 0.17
+    };
+  }
+
+  function triggerColorBlast(color, targetSet) {
+    for (let r = 0; r < ROWS; r++) {
+      for (let c = 0; c < COLS; c++) {
+        if (game.grid[r][c].kind === CELL.CANDY && game.grid[r][c].color === color) {
+          targetSet.add(`${c},${r}`);
+        }
+      }
+    }
+  }
+
+  /**
+   * Applies gravity:
+   *  1) Moves King downward into cleared cells underneath him (and across 1-tile stone ledges if blocked below).
+   *  2) Drops existing candies & cascades diagonally around walls/rocks/king.
+   *  3) Spawns fresh candies at top open cells.
+   */
+  function stepGravityAndKing() {
+    const g = game.grid;
+    let movedAny = false;
+    const prevKingR = game.kingRow;
+    const prevKingC = game.kingCol;
+
+    // Phase 1: Settle King + existing candies below/around him BEFORE top refills
+    let settled = false;
+    while (!settled) {
+      settled = true;
+
+      // King drops straight down if cell directly below is EMPTY
+      if (game.kingRow + 1 < ROWS && g[game.kingRow + 1][game.kingCol].kind === CELL.EMPTY) {
+        const king = g[game.kingRow][game.kingCol];
+        g[game.kingRow][game.kingCol] = makeEmpty();
+        game.kingRow++;
+        g[game.kingRow][game.kingCol] = king;
+        settled = false;
+        movedAny = true;
+        continue;
+      }
+
+      // If King is standing on a WALL ledge, allow stepping sideways into an EMPTY cell on the rescue path
+      if (game.kingRow + 1 < ROWS && g[game.kingRow + 1][game.kingCol].kind === CELL.WALL) {
+        const dirOrder = game.kingCol <= game.exitCol ? [1, -1] : [-1, 1];
+        for (const dc of dirOrder) {
+          const nc = game.kingCol + dc;
+          if (nc >= 0 && nc < COLS && g[game.kingRow][nc].kind === CELL.EMPTY) {
+            const king = g[game.kingRow][game.kingCol];
+            g[game.kingRow][game.kingCol] = makeEmpty();
+            game.kingCol = nc;
+            g[game.kingRow][game.kingCol] = king;
+            settled = false;
+            movedAny = true;
+            break;
+          }
+        }
+        if (!settled) continue;
+      }
+
+      // Also at bottom row, if King reached ROWS - 1 and needs to step sideways to exitCol
+      if (game.kingRow === ROWS - 1 && game.kingCol !== game.exitCol) {
+        const dc = game.kingCol < game.exitCol ? 1 : -1;
+        const nc = game.kingCol + dc;
+        if (g[game.kingRow][nc].kind === CELL.EMPTY) {
+          const king = g[game.kingRow][game.kingCol];
+          g[game.kingRow][game.kingCol] = makeEmpty();
+          game.kingCol = nc;
+          g[game.kingRow][game.kingCol] = king;
+          settled = false;
+          movedAny = true;
+          continue;
+        }
+      }
+
+      // Drop existing candies straight down
+      for (let r = ROWS - 2; r >= 0; r--) {
+        for (let c = 0; c < COLS; c++) {
+          if (g[r][c].kind === CELL.CANDY && g[r + 1][c].kind === CELL.EMPTY) {
+            g[r + 1][c] = g[r][c];
+            g[r][c] = makeEmpty();
+            settled = false;
+            movedAny = true;
+          }
+        }
+      }
+    }
+
+    // Phase 2: Diagonal flow around obstacles + top candy spawn
+    let refillLoop = true;
+    let spawnOffset = Array(COLS).fill(0);
+    while (refillLoop) {
+      refillLoop = false;
+
+      // Top spawn into empty row-0 slots
+      for (let c = 0; c < COLS; c++) {
+        if (g[0][c].kind === CELL.EMPTY) {
+          const candy = makeCandy(Math.floor(Math.random() * CANDY_TYPES.length));
+          spawnOffset[c]++;
+          candy.x = c;
+          candy.y = -spawnOffset[c];
+          g[0][c] = candy;
+          refillLoop = true;
+          movedAny = true;
+        }
+      }
+
+      // Straight drop
+      for (let r = ROWS - 2; r >= 0; r--) {
+        for (let c = 0; c < COLS; c++) {
+          if (g[r][c].kind === CELL.CANDY && g[r + 1][c].kind === CELL.EMPTY) {
+            g[r + 1][c] = g[r][c];
+            g[r][c] = makeEmpty();
+            refillLoop = true;
+            movedAny = true;
+          }
+        }
+      }
+
+      // Diagonal slide around walls/rocks/king
+      for (let r = ROWS - 2; r >= 0; r--) {
+        for (let c = 0; c < COLS; c++) {
+          if (g[r][c].kind !== CELL.CANDY) continue;
+          const below = g[r + 1][c].kind;
+          if (below === CELL.WALL || below === CELL.ROCK || below === CELL.KING) {
+            const dirs = (r + c) % 2 === 0 ? [-1, 1] : [1, -1];
+            for (const dc of dirs) {
+              const nc = c + dc;
+              if (nc >= 0 && nc < COLS && g[r + 1][nc].kind === CELL.EMPTY) {
+                g[r + 1][nc] = g[r][c];
+                g[r][c] = makeEmpty();
+                refillLoop = true;
+                movedAny = true;
+                break;
+              }
+            }
+          }
+        }
+      }
+    }
+
+    const kingMoved = (game.kingRow !== prevKingR || game.kingCol !== prevKingC);
+    if (kingMoved) {
+      Sound.kingStep();
+      const kCell = g[game.kingRow][game.kingCol];
+      kCell.mood = 'falling';
+    }
+
+    game.state = STATE.FALLING;
+    game.anim = {
+      type: 'fall',
+      elapsed: 0,
+      duration: kingMoved ? 0.34 : 0.25,
+      kingMoved
+    };
+  }
+
+  function finishFall() {
+    // Snap visual positions
+    const g = game.grid;
+    for (let r = 0; r < ROWS; r++) {
+      for (let c = 0; c < COLS; c++) {
+        const cell = g[r][c];
+        if (cell.kind === CELL.CANDY || cell.kind === CELL.ROCK || cell.kind === CELL.KING) {
+          cell.x = c;
+          cell.y = r;
+          cell.scale = 1;
+          if (cell.kind === CELL.KING) {
+            cell.mood = 'normal';
+            cell.squashX = 1.18;
+            cell.squashY = 0.84;
+          }
+        }
+      }
+    }
+
+    // Check WIN condition: King reached the Exit Gate at (exitCol, ROWS - 1)!
+    if (game.kingRow === ROWS - 1 && game.kingCol === game.exitCol) {
+      triggerWin();
+      return;
+    }
+
+    // Check chain reactions (never advances snake!)
+    const cascadeGroups = findMatches(g);
+    if (cascadeGroups.length > 0) {
+      processMatches(cascadeGroups, null);
+      return;
+    }
+
+    // Ensure board always has at least 1 valid move
+    if (findAllValidMoves(g).length === 0) {
+      shuffleCandies(g);
+      setBanner('Royal Shuffle! New matches ready.');
+      addFloatingText(layout.boardX + layout.boardW / 2, layout.boardY + layout.boardH / 2, 'SHUFFLE!', '#38bdf8');
+    }
+
+    game.state = STATE.IDLE;
+  }
+
+  function triggerWin() {
+    game.state = STATE.WIN;
+    const kCell = game.grid[game.kingRow][game.kingCol];
+    if (kCell.kind === CELL.KING) kCell.mood = 'happy';
+    Sound.win();
+
+    // Calculate stars (3 stars = <=1 invalid swap, 2 stars = <=2, 1 star otherwise)
+    const stars = game.invalidSwaps <= 1 ? 3 : (game.invalidSwaps <= 2 ? 2 : 1);
+    const prevStars = progress.stars[game.levelNum] || 0;
+    progress.stars[game.levelNum] = Math.max(prevStars, stars);
+    if (game.levelNum >= progress.unlocked && game.levelNum < TOTAL_LEVELS) {
+      progress.unlocked = game.levelNum + 1;
+    }
+    saveProgress(progress);
+
+    // Celebratory bursts
+    for (let i = 0; i < 4; i++) {
+      spawnBurst(game.exitCol, ROWS - 1, CANDY_TYPES[i].light, 14);
+    }
+
+    setTimeout(() => {
+      if (!game || game.state !== STATE.WIN) return;
+      showResultModal(true, stars);
+    }, 450);
+  }
+
+  function triggerLose() {
+    game.state = STATE.LOSE;
+    const kCell = game.grid[game.kingRow][game.kingCol];
+    if (kCell.kind === CELL.KING) kCell.mood = 'scared';
+    Sound.lose();
+    setTimeout(() => {
+      if (!game || game.state !== STATE.LOSE) return;
+      showResultModal(false, 0);
+    }, 360);
+  }
+
+  function showResultModal(won, stars) {
+    const modal = document.getElementById('resultModal');
+    document.getElementById('modalEmoji').textContent = won ? '👑' : '🐍';
+    document.getElementById('modalTitle').textContent = won ? 'King Rescued!' : 'Serpent Struck!';
+    document.getElementById('modalStars').textContent = won ? ('★'.repeat(stars) + '☆'.repeat(3 - stars)) : '💀 💀 💀';
+    document.getElementById('modalDesc').textContent = won
+      ? `Level ${game.levelNum} cleared with ${game.score} points and ${game.invalidSwaps} invalid swap${game.invalidSwaps === 1 ? '' : 's'}!`
+      : `Too many invalid swaps let the Serpent reach the chamber. Try again!`;
+
+    const nextBtn = document.getElementById('modalNextBtn');
+    nextBtn.style.display = won ? 'inline-flex' : 'none';
+    nextBtn.textContent = game.levelNum < TOTAL_LEVELS ? 'Next ▶' : 'Replay ★';
+    modal.classList.remove('hidden');
+  }
+
+  /* ========================================================================
+   *  PARTICLES & FLOATING TEXT
+   * ======================================================================== */
+  function spawnBurst(c, r, color, count = 10) {
+    const cx = layout.boardX + (c + 0.5) * layout.tile;
+    const cy = layout.boardY + (r + 0.5) * layout.tile;
+    for (let i = 0; i < count; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const sp = 45 + Math.random() * 145;
+      particles.push({
+        x: cx, y: cy,
+        vx: Math.cos(a) * sp,
+        vy: Math.sin(a) * sp - 30,
+        size: 3 + Math.random() * 4.5,
+        color,
+        life: 0,
+        maxLife: 0.42 + Math.random() * 0.25
+      });
+    }
+  }
+
+  function addFloatingText(x, y, text, color) {
+    floatingTexts.push({ x, y, text, color, life: 0, maxLife: 0.95 });
+  }
+
+  /* ========================================================================
+   *  UPDATE & RENDER LOOP (60 FPS)
+   * ======================================================================== */
+  let lastTs = performance.now();
+
+  function tick(now) {
+    const dt = Math.min(0.05, (now - lastTs) / 1000);
+    lastTs = now;
+
+    if (game) {
+      updateGame(dt);
+      renderGame();
+    }
+    requestAnimationFrame(tick);
+  }
+
+  function updateGame(dt) {
+    game.time += dt;
+
+    // Idle hint timer
+    if (game.state === STATE.IDLE) {
+      idleTimer += dt;
+      if (idleTimer >= 6 && !hintPair) {
+        triggerHint(true);
+      }
+    } else {
+      idleTimer = 0;
+    }
+
+    // King squash recovery
+    const kCell = game.grid[game.kingRow]?.[game.kingCol];
+    if (kCell && kCell.kind === CELL.KING) {
+      kCell.squashX += (1 - kCell.squashX) * Math.min(1, dt * 10);
+      kCell.squashY += (1 - kCell.squashY) * Math.min(1, dt * 10);
+    }
+
+    // Update particles
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.life += dt;
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.vy += 260 * dt;
+      if (p.life >= p.maxLife) particles.splice(i, 1);
+    }
+
+    // Update floating text
+    for (let i = floatingTexts.length - 1; i >= 0; i--) {
+      const f = floatingTexts[i];
+      f.life += dt;
+      f.y -= 36 * dt;
+      if (f.life >= f.maxLife) floatingTexts.splice(i, 1);
+    }
+
+    // State machine animations
+    const anim = game.anim;
+    if (!anim) return;
+    anim.elapsed += dt;
+    const t = Math.min(1, anim.elapsed / anim.duration);
+    const ease = 1 - Math.pow(1 - t, 3);
+
+    if (anim.type === 'swap' || anim.type === 'reverse') {
+      const { c1, r1, c2, r2, a, b } = anim;
+      if (anim.type === 'swap') {
+        a.x = c1 + (c2 - c1) * ease;
+        a.y = r1 + (r2 - r1) * ease;
+        b.x = c2 + (c1 - c2) * ease;
+        b.y = r2 + (r1 - r2) * ease;
+      } else {
+        a.x = c2 + (c1 - c2) * ease;
+        a.y = r2 + (r1 - r2) * ease;
+        b.x = c1 + (c2 - c1) * ease;
+        b.y = r1 + (r2 - r1) * ease;
+      }
+      if (t >= 1) {
+        a.x = anim.type === 'swap' ? c2 : c1;
+        a.y = anim.type === 'swap' ? r2 : r1;
+        b.x = anim.type === 'swap' ? c1 : c2;
+        b.y = anim.type === 'swap' ? r1 : r2;
+        if (anim.type === 'swap') finishSwap();
+        else startSnakeAdvance(); // Reversal complete -> Now advance snake 1 step!
+      }
+    } else if (anim.type === 'snake') {
+      game.snakeVisualPos = anim.from + (anim.to - anim.from) * ease;
+      if (t >= 1) {
+        game.snakeVisualPos = anim.to;
+        if (game.snakeSteps >= game.maxSnakeSteps) {
+          triggerLose();
+        } else {
+          game.state = STATE.IDLE;
+        }
+      }
+    } else if (anim.type === 'match') {
+      // Scale in newly spawned specials
+      for (let r = 0; r < ROWS; r++) {
+        for (let c = 0; c < COLS; c++) {
+          const cell = game.grid[r][c];
+          if (cell.kind === CELL.CANDY && cell.scale < 1) {
+            cell.scale = 0.2 + 0.8 * ease;
+          }
+        }
+      }
+      if (t >= 1) {
+        stepGravityAndKing();
+      }
+    } else if (anim.type === 'fall') {
+      // Smooth gravity interpolation toward target cell (c, r)
+      const speed = Math.min(1, dt * 16);
+      for (let r = 0; r < ROWS; r++) {
+        for (let c = 0; c < COLS; c++) {
+          const cell = game.grid[r][c];
+          if (cell.kind === CELL.CANDY || cell.kind === CELL.KING) {
+            cell.x += (c - cell.x) * speed;
+            cell.y += (r - cell.y) * speed;
+            if (cell.kind === CELL.KING) {
+              cell.squashX = 0.92;
+              cell.squashY = 1.08;
+            }
+          }
+        }
+      }
+      if (t >= 1) {
+        finishFall();
+      }
+    }
+  }
+
+  /* ========================================================================
+   *  CANVAS DRAWING: RAMPART + SNAKE + BOARD + GOLD TRIM + KING + EXIT
+   * ======================================================================== */
+  function renderGame() {
+    const { w, h, dpr, rampartH, tile, boardX, boardY, boardW, boardH } = layout;
+    ctx.save();
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+
+    // 1. Castle Interior Backdrop
+    const bgGrad = ctx.createLinearGradient(0, 0, 0, h);
+    bgGrad.addColorStop(0, '#1e1642');
+    bgGrad.addColorStop(0.5, '#130e2b');
+    bgGrad.addColorStop(1, '#090717');
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, w, h);
+
+    // 2. Top Serpent Rampart Track & Detailed Scaled Serpent
+    drawSnakeRampart(w, rampartH);
+
+    // 3. Board Stone Frame & Gold Trim
+    drawBoardFrame(boardX, boardY, boardW, boardH, tile);
+
+    // 4. Grid Floor Tiles
+    for (let r = 0; r < ROWS; r++) {
+      for (let c = 0; c < COLS; c++) {
+        const px = boardX + c * tile;
+        const py = boardY + r * tile;
+        if (game.grid[r][c].kind !== CELL.WALL) {
+          ctx.fillStyle = (r + c) % 2 === 0 ? 'rgba(30, 27, 68, 0.72)' : 'rgba(20, 17, 48, 0.72)';
+          ctx.fillRect(px, py, tile, tile);
+        }
+      }
+    }
+
+    // Highlight rescue exit floor cell
+    drawExitBeacon(boardX + game.exitCol * tile, boardY + (ROWS - 1) * tile, tile);
+
+    // 5. Walls + Edge-Aware Gold Castle Trim
+    drawWallsWithGoldTrim(boardX, boardY, tile);
+
+    // 6. Rocks & Candies & King
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(boardX - 2, boardY - 6, boardW + 4, boardH + 8);
+    ctx.clip();
+
+    for (let r = 0; r < ROWS; r++) {
+      for (let c = 0; c < COLS; c++) {
+        const cell = game.grid[r][c];
+        if (cell.kind === CELL.ROCK) {
+          const img = SpriteCache.rocks[cell.hp] || SpriteCache.rocks[1];
+          ctx.drawImage(img, boardX + c * tile, boardY + r * tile, tile, tile);
+        } else if (cell.kind === CELL.CANDY) {
+          const img = SpriteCache.candies[`${cell.color}_${cell.special}`];
+          if (img) {
+            const cx = boardX + (cell.x + 0.5) * tile;
+            const cy = boardY + (cell.y + 0.5) * tile;
+            const s = tile * cell.scale;
+            ctx.drawImage(img, cx - s / 2, cy - s / 2, s, s);
+          }
+        }
+      }
+    }
+
+    // Draw King on top of candies
+    const kCell = game.grid[game.kingRow]?.[game.kingCol];
+    if (kCell && kCell.kind === CELL.KING) {
+      drawKing(
+        boardX + (kCell.x + 0.5) * tile,
+        boardY + (kCell.y + 0.5) * tile,
+        tile,
+        kCell
+      );
+    }
+    ctx.restore();
+
+    // 7. Selection & Hint Rings
+    if (selectedCell && game.state === STATE.IDLE) {
+      drawGlowRing(selectedCell.c, selectedCell.r, '#fde047', 1);
+    }
+    if (hintPair && game.state === STATE.IDLE) {
+      const pulse = 0.75 + 0.25 * Math.sin(game.time * 7);
+      drawGlowRing(hintPair.c1, hintPair.r1, '#4ade80', pulse);
+      drawGlowRing(hintPair.c2, hintPair.r2, '#4ade80', pulse);
+    }
+
+    // 8. Golden Rescue Archway directly below Exit Column
+    drawRescueArch(boardX + game.exitCol * tile, boardY + boardH, tile);
+
+    // 9. Particles & Floating Text
+    for (const p of particles) {
+      const alpha = 1 - p.life / p.maxLife;
+      ctx.globalAlpha = Math.max(0, alpha);
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.size * (0.5 + 0.5 * alpha), 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    for (const f of floatingTexts) {
+      const alpha = 1 - f.life / f.maxLife;
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, alpha);
+      ctx.font = '900 18px "Trebuchet MS", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.strokeStyle = '#0f0a24';
+      ctx.lineWidth = 4;
+      ctx.strokeText(f.text, f.x, f.y);
+      ctx.fillStyle = f.color;
+      ctx.fillText(f.text, f.x, f.y);
+      ctx.restore();
+    }
+
+    ctx.restore();
+  }
+
+  function drawBoardFrame(bx, by, bw, bh, tile) {
+    ctx.save();
+    ctx.shadowColor = 'rgba(0,0,0,0.7)';
+    ctx.shadowBlur = 18;
+    ctx.fillStyle = '#151030';
+    ctx.beginPath();
+    ctx.roundRect(bx - 6, by - 6, bw + 12, bh + 12, 12);
+    ctx.fill();
+    ctx.restore();
+
+    const borderGrad = ctx.createLinearGradient(bx, by, bx + bw, by + bh);
+    borderGrad.addColorStop(0, '#fde047');
+    borderGrad.addColorStop(0.5, '#f59e0b');
+    borderGrad.addColorStop(1, '#b45309');
+    ctx.strokeStyle = borderGrad;
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.roundRect(bx - 4, by - 4, bw + 8, bh + 8, 10);
+    ctx.stroke();
+  }
+
+  function drawWallsWithGoldTrim(bx, by, tile) {
+    const g = game.grid;
+    for (let r = 0; r < ROWS; r++) {
+      for (let c = 0; c < COLS; c++) {
+        if (g[r][c].kind !== CELL.WALL) continue;
+        const px = bx + c * tile;
+        const py = by + r * tile;
+        ctx.drawImage(SpriteCache.wallTile, px, py, tile, tile);
+
+        // Embossed gold castle trim along any edge touching playable space
+        ctx.strokeStyle = '#fbbf24';
+        ctx.lineWidth = Math.max(2.5, tile * 0.075);
+        ctx.lineCap = 'square';
+        const isWall = (cc, rr) => cc >= 0 && cc < COLS && rr >= 0 && rr < ROWS && g[rr][cc].kind === CELL.WALL;
+
+        ctx.beginPath();
+        if (!isWall(c, r - 1)) { ctx.moveTo(px + 1, py + 1.5); ctx.lineTo(px + tile - 1, py + 1.5); }
+        if (!isWall(c, r + 1)) { ctx.moveTo(px + 1, py + tile - 1.5); ctx.lineTo(px + tile - 1, py + tile - 1.5); }
+        if (!isWall(c - 1, r)) { ctx.moveTo(px + 1.5, py + 1); ctx.lineTo(px + 1.5, py + tile - 1); }
+        if (!isWall(c + 1, r)) { ctx.moveTo(px + tile - 1.5, py + 1); ctx.lineTo(px + tile - 1.5, py + tile - 1); }
+        ctx.stroke();
+
+        // Corner gold rivets
+        ctx.fillStyle = '#fef08a';
+        ctx.beginPath();
+        ctx.arc(px + tile * 0.5, py + tile * 0.5, tile * 0.055, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+  }
+
+  function drawExitBeacon(px, py, tile) {
+    const pulse = 0.5 + 0.5 * Math.sin(game.time * 4.5);
+    const g = ctx.createRadialGradient(px + tile / 2, py + tile * 0.7, 2, px + tile / 2, py + tile * 0.7, tile * 0.7);
+    g.addColorStop(0, `rgba(253, 224, 71, ${0.4 + pulse * 0.25})`);
+    g.addColorStop(1, 'rgba(251, 191, 36, 0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(px, py, tile, tile);
+
+    // Subtle downward golden chevron
+    ctx.save();
+    ctx.strokeStyle = `rgba(254, 240, 138, ${0.45 + pulse * 0.4})`;
+    ctx.lineWidth = 2.5;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(px + tile * 0.3, py + tile * 0.65);
+    ctx.lineTo(px + tile * 0.5, py + tile * 0.85);
+    ctx.lineTo(px + tile * 0.7, py + tile * 0.65);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawRescueArch(px, py, tile) {
+    const aw = tile * 1.16;
+    const ah = layout.exitH * 0.92;
+    const ax = px + tile / 2 - aw / 2;
+    const ay = py + 2;
+
+    const grad = ctx.createLinearGradient(ax, ay, ax, ay + ah);
+    grad.addColorStop(0, '#fde047');
+    grad.addColorStop(0.5, '#f59e0b');
+    grad.addColorStop(1, '#92400e');
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.roundRect(ax, ay, aw, ah, [4, 4, 12, 12]);
+    ctx.fill();
+
+    ctx.fillStyle = '#064e3b';
+    ctx.beginPath();
+    ctx.roundRect(ax + 6, ay + 4, aw - 12, ah - 8, 8);
+    ctx.fill();
+
+    ctx.fillStyle = '#4ade80';
+    ctx.font = `900 ${Math.max(10, Math.round(ah * 0.42))}px sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('SAFE EXIT', px + tile / 2, ay + ah / 2 + 1);
+  }
+
+  function drawGlowRing(c, r, color, scalePulse) {
+    const { boardX, boardY, tile } = layout;
+    const px = boardX + c * tile;
+    const py = boardY + r * tile;
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.shadowColor = color;
+    ctx.shadowBlur = 12;
+    ctx.lineWidth = 3.5 * scalePulse;
+    ctx.beginPath();
+    ctx.roundRect(px + 3, py + 3, tile - 6, tile - 6, tile * 0.24);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  /**
+   * Detailed Serpent Rampart & Animated Overlapping Snake Scales
+   */
+  function drawSnakeRampart(w, rampartH) {
+    const padX = 14;
+    const trackY = rampartH * 0.56;
+    const startX = padX + 26;
+    const endX = w - padX - 30;
+    const trackW = endX - startX;
+    const steps = game.maxSnakeSteps;
+
+    // Stone parapet shelf
+    const wallGrad = ctx.createLinearGradient(0, 6, 0, rampartH - 4);
+    wallGrad.addColorStop(0, '#3a3366');
+    wallGrad.addColorStop(1, '#1d1838');
+    ctx.fillStyle = wallGrad;
+    ctx.beginPath();
+    ctx.roundRect(padX, 6, w - padX * 2, rampartH - 12, 16);
+    ctx.fill();
+
+    ctx.strokeStyle = '#fbbf24';
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+
+    // Stone step markers along the corridor
+    for (let i = 0; i <= steps; i++) {
+      const sx = startX + (trackW * i) / steps;
+      const reached = i <= game.snakeSteps;
+      ctx.save();
+      ctx.fillStyle = i === steps
+        ? '#ef4444'
+        : (reached ? '#f59e0b' : '#334155');
+      ctx.strokeStyle = i === steps ? '#fecdd3' : '#94a3b8';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(sx, trackY + 12, i === steps ? 10 : 6, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Target Royal Alarm Crest at end of rampart
+    ctx.save();
+    ctx.font = '20px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('🛡️', endX + 2, trackY - 12);
+    ctx.restore();
+
+    // Detailed Scaled Snake from left tail up to snakeVisualPos
+    const headX = startX + (trackW * game.snakeVisualPos) / steps;
+    const tailX = Math.max(padX + 12, headX - Math.min(trackW * 0.55, 130));
+    const segments = 20;
+
+    // Draw body from tail to head with overlapping diamond scales
+    for (let i = 0; i <= segments; i++) {
+      const u = i / segments;
+      const x = tailX + (headX - tailX) * u;
+      const slither = Math.sin(u * 9 - game.time * 5.2) * (5.5 * (0.3 + 0.7 * u));
+      const y = trackY - 6 + slither;
+      const radius = 5.5 + 7.5 * Math.sin(Math.min(1, u * 1.15) * Math.PI * 0.65);
+
+      // Belly gold trim
+      ctx.fillStyle = '#fbbf24';
+      ctx.beginPath();
+      ctx.ellipse(x, y + radius * 0.42, radius * 0.85, radius * 0.45, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Scale body gradient
+      const sg = ctx.createRadialGradient(x - radius * 0.25, y - radius * 0.35, 1, x, y, radius);
+      if (i % 2 === 0) {
+        sg.addColorStop(0, '#86efac');
+        sg.addColorStop(0.5, '#10b981');
+        sg.addColorStop(1, '#064e3b');
+      } else {
+        sg.addColorStop(0, '#bef264');
+        sg.addColorStop(0.5, '#059669');
+        sg.addColorStop(1, '#022c22');
+      }
+      ctx.fillStyle = sg;
+      ctx.beginPath();
+      ctx.arc(x, y, radius, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Overlapping scale diamond highlight
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.32)';
+      ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      ctx.moveTo(x - radius * 0.45, y);
+      ctx.lineTo(x, y - radius * 0.48);
+      ctx.lineTo(x + radius * 0.45, y);
+      ctx.stroke();
+    }
+
+    // Snake Head
+    const headSlither = Math.sin(9 - game.time * 5.2) * 4;
+    const hx = headX + 4;
+    const hy = trackY - 6 + headSlither;
+
+    // Animated forked red tongue
+    if (Math.sin(game.time * 6) > -0.2) {
+      const tLen = 10 + Math.sin(game.time * 18) * 3;
+      ctx.strokeStyle = '#fb7185';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(hx + 10, hy + 1);
+      ctx.lineTo(hx + 10 + tLen, hy + 1);
+      ctx.lineTo(hx + 14 + tLen, hy - 3);
+      ctx.moveTo(hx + 10 + tLen, hy + 1);
+      ctx.lineTo(hx + 14 + tLen, hy + 5);
+      ctx.stroke();
+    }
+
+    // Head shape
+    const hg = ctx.createRadialGradient(hx - 3, hy - 4, 2, hx, hy, 15);
+    hg.addColorStop(0, '#86efac');
+    hg.addColorStop(0.55, '#10b981');
+    hg.addColorStop(1, '#064e3b');
+    ctx.fillStyle = hg;
+    ctx.beginPath();
+    ctx.ellipse(hx, hy, 14, 11, 0.08, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#bbf7d0';
+    ctx.lineWidth = 1.3;
+    ctx.stroke();
+
+    // Fierce Golden Eyes
+    ctx.fillStyle = '#fde047';
+    ctx.beginPath();
+    ctx.ellipse(hx + 4, hy - 4, 3.6, 2.7, -0.2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#090717';
+    ctx.fillRect(hx + 3.7, hy - 6.2, 1.4, 4.4);
+  }
+
+  /**
+   * Expressive Royal King Character
+   */
+  function drawKing(cx, cy, tile, kCell) {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.scale(kCell.squashX || 1, kCell.squashY || 1);
+
+    const r = tile * 0.38;
+    const bob = game.state === STATE.IDLE ? Math.sin(game.time * 4) * 1.5 : 0;
+    ctx.translate(0, bob);
+
+    // Shadow
+    ctx.fillStyle = 'rgba(0,0,0,0.45)';
+    ctx.beginPath();
+    ctx.ellipse(0, r * 0.9, r * 0.72, r * 0.24, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Royal Purple & Crimson Cape
+    const capeG = ctx.createLinearGradient(0, -r * 0.2, 0, r * 0.95);
+    capeG.addColorStop(0, '#ef4444');
+    capeG.addColorStop(1, '#7c3aed');
+    ctx.fillStyle = capeG;
+    ctx.beginPath();
+    ctx.moveTo(-r * 0.72, r * 0.85);
+    ctx.quadraticCurveTo(-r * 0.8, 0, 0, -r * 0.15);
+    ctx.quadraticCurveTo(r * 0.8, 0, r * 0.72, r * 0.85);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = '#fde047';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // Face / Head
+    const faceG = ctx.createRadialGradient(-r * 0.2, -r * 0.1, 2, 0, 0, r * 0.68);
+    faceG.addColorStop(0, '#ffedd5');
+    faceG.addColorStop(0.75, '#fdba74');
+    faceG.addColorStop(1, '#ea580c');
+    ctx.fillStyle = faceG;
+    ctx.beginPath();
+    ctx.arc(0, r * 0.05, r * 0.56, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Royal White Beard / Mustache
+    ctx.fillStyle = '#f8fafc';
+    ctx.beginPath();
+    ctx.ellipse(0, r * 0.42, r * 0.44, r * 0.26, 0, 0, Math.PI);
+    ctx.fill();
+
+    // Eyes (react to falling or snake danger!)
+    const danger = game.snakeSteps >= game.maxSnakeSteps - 1;
+    const eyeY = -r * 0.02;
+    ctx.fillStyle = '#0f172a';
+    if (kCell.mood === 'falling' || danger) {
+      ctx.fillStyle = '#fff';
+      ctx.beginPath();
+      ctx.arc(-r * 0.2, eyeY, r * 0.14, 0, Math.PI * 2);
+      ctx.arc(r * 0.2, eyeY, r * 0.14, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath();
+      ctx.arc(-r * 0.2, eyeY, r * 0.07, 0, Math.PI * 2);
+      ctx.arc(r * 0.2, eyeY, r * 0.07, 0, Math.PI * 2);
+      ctx.fill();
+    } else {
+      ctx.beginPath();
+      ctx.arc(-r * 0.2, eyeY, r * 0.09, 0, Math.PI * 2);
+      ctx.arc(r * 0.2, eyeY, r * 0.09, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Glossy Golden Crown
+    const cw = r * 0.95;
+    const ch = r * 0.46;
+    const cyCrown = -r * 0.44;
+    const crownG = ctx.createLinearGradient(0, cyCrown - ch, 0, cyCrown + 4);
+    crownG.addColorStop(0, '#fef08a');
+    crownG.addColorStop(0.55, '#fbbf24');
+    crownG.addColorStop(1, '#b45309');
+    ctx.fillStyle = crownG;
+    ctx.beginPath();
+    ctx.moveTo(-cw * 0.5, cyCrown + 4);
+    ctx.lineTo(-cw * 0.58, cyCrown - ch);
+    ctx.lineTo(-cw * 0.22, cyCrown - ch * 0.42);
+    ctx.lineTo(0, cyCrown - ch * 1.15);
+    ctx.lineTo(cw * 0.22, cyCrown - ch * 0.42);
+    ctx.lineTo(cw * 0.58, cyCrown - ch);
+    ctx.lineTo(cw * 0.5, cyCrown + 4);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = '#fffbeb';
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+
+    // Crown Ruby Jewel
+    ctx.fillStyle = '#ef4444';
+    ctx.beginPath();
+    ctx.arc(0, cyCrown - ch * 0.25, r * 0.11, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
+  }
+
+  /* ========================================================================
+   *  RESPONSIVE TOUCH & POINTER CONTROLS (ANDROID-OPTIMIZED)
+   * ======================================================================== */
+  function getCellFromPointer(ev) {
+    const rect = canvas.getBoundingClientRect();
+    const x = ev.clientX - rect.left;
+    const y = ev.clientY - rect.top;
+    const c = Math.floor((x - layout.boardX) / layout.tile);
+    const r = Math.floor((y - layout.boardY) / layout.tile);
+    if (c < 0 || c >= COLS || r < 0 || r >= ROWS) return null;
+    return { c, r, x, y };
+  }
+
+  canvas.addEventListener('pointerdown', (ev) => {
+    if (!game || game.state !== STATE.IDLE) return;
+    const hit = getCellFromPointer(ev);
+    if (!hit) return;
+    const cell = game.grid[hit.r][hit.c];
+    if (cell.kind !== CELL.CANDY) {
+      selectedCell = null;
+      return;
+    }
+
+    canvas.setPointerCapture(ev.pointerId);
+    pointerState = { id: ev.pointerId, c: hit.c, r: hit.r, startX: hit.x, startY: hit.y, swiped: false };
+
+    // Tap-to-swap if already selected an adjacent candy
+    if (selectedCell) {
+      const dist = Math.abs(selectedCell.c - hit.c) + Math.abs(selectedCell.r - hit.r);
+      if (dist === 1) {
+        attemptSwap(selectedCell.c, selectedCell.r, hit.c, hit.r);
+        pointerState = null;
+        return;
+      } else if (selectedCell.c === hit.c && selectedCell.r === hit.r) {
+        selectedCell = null;
+        return;
+      }
+    }
+    selectedCell = { c: hit.c, r: hit.r };
+  });
+
+  canvas.addEventListener('pointermove', (ev) => {
+    if (!pointerState || pointerState.swiped || !game || game.state !== STATE.IDLE) return;
+    if (ev.pointerId !== pointerState.id) return;
+    const rect = canvas.getBoundingClientRect();
+    const dx = (ev.clientX - rect.left) - pointerState.startX;
+    const dy = (ev.clientY - rect.top) - pointerState.startY;
+    const threshold = layout.tile * 0.3;
+
+    if (Math.abs(dx) < threshold && Math.abs(dy) < threshold) return;
+
+    pointerState.swiped = true;
+    let tc = pointerState.c, tr = pointerState.r;
+    if (Math.abs(dx) > Math.abs(dy)) tc += dx > 0 ? 1 : -1;
+    else tr += dy > 0 ? 1 : -1;
+
+    attemptSwap(pointerState.c, pointerState.r, tc, tr);
+    pointerState = null;
+  });
+
+  canvas.addEventListener('pointerup', () => { pointerState = null; });
+  canvas.addEventListener('pointercancel', () => { pointerState = null; });
+
+  /* ========================================================================
+   *  HINTS, MENU & NAVIGATION
+   * ======================================================================== */
+  function triggerHint(auto = false) {
+    if (!game || game.state !== STATE.IDLE) return;
+    const moves = findAllValidMoves(game.grid);
+    if (!moves.length) {
+      shuffleCandies(game.grid);
+      return;
+    }
+    // Prefer moves near or below the King!
+    moves.sort((m1, m2) => {
+      const scoreM = m => {
+        const belowBonus = (m.r1 >= game.kingRow || m.r2 >= game.kingRow) ? 10 : 0;
+        const dist = Math.abs(m.c1 - game.kingCol) + Math.abs(m.r1 - game.kingRow);
+        return belowBonus - dist * 0.5;
+      };
+      return scoreM(m2) - scoreM(m1);
+    });
+    hintPair = moves[0];
+    if (!auto) setBanner('Hint: Swap the glowing green candies!');
+  }
+
+  function showScreen(id) {
+    document.getElementById('menuScreen').classList.toggle('hidden', id !== 'menuScreen');
+    document.getElementById('gameScreen').classList.toggle('hidden', id !== 'gameScreen');
+    if (id === 'menuScreen') renderLevelMenu();
+  }
+
+  function renderLevelMenu() {
+    progress = loadProgress();
+    const gridEl = document.getElementById('levelGrid');
+    gridEl.innerHTML = '';
+
+    let totalStars = 0;
+    const btnColors = ['btn-blue', 'btn-purple', 'btn-green', 'btn-red'];
+
+    for (let i = 1; i <= TOTAL_LEVELS; i++) {
+      const unlocked = i <= progress.unlocked;
+      const stars = progress.stars[i] || 0;
+      totalStars += stars;
+
+      const btn = document.createElement('button');
+      btn.className = `glossy-btn lvl-btn ${unlocked ? (i === progress.unlocked ? 'btn-gold' : btnColors[(i - 1) % btnColors.length]) : 'btn-locked'}`;
+      btn.innerHTML = unlocked
+        ? `<span class="lvl-num">${i}</span>
+           <span class="lvl-stars">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</span>
+           <span class="lvl-tag">${stars > 0 ? 'Cleared' : 'Play'}</span>`
+        : `<span class="lvl-num">🔒</span>
+           <span class="lvl-tag">Level ${i}</span>`;
+
+      if (unlocked) {
+        btn.addEventListener('click', () => startLevel(i));
+      }
+      gridEl.appendChild(btn);
+    }
+    document.getElementById('totalStars').textContent = `${totalStars} / ${TOTAL_LEVELS * 3}`;
+  }
+
+  function syncSoundIcons() {
+    const icon = Sound.isMuted() ? '🔇' : '🔊';
+    document.getElementById('menuSoundBtn').textContent = icon;
+    document.getElementById('gameSoundBtn').textContent = icon;
+  }
+
+  document.getElementById('menuSoundBtn').addEventListener('click', () => { Sound.toggle(); syncSoundIcons(); });
+  document.getElementById('gameSoundBtn').addEventListener('click', () => { Sound.toggle(); syncSoundIcons(); });
+  document.getElementById('quickPlayBtn').addEventListener('click', () => startLevel(Math.min(progress.unlocked, TOTAL_LEVELS)));
+  document.getElementById('backMenuBtn').addEventListener('click', () => showScreen('menuScreen'));
+  document.getElementById('retryBtn').addEventListener('click', () => game && startLevel(game.levelNum));
+  document.getElementById('hintBtn').addEventListener('click', () => triggerHint(false));
+  document.getElementById('modalMenuBtn').addEventListener('click', () => showScreen('menuScreen'));
+  document.getElementById('modalRetryBtn').addEventListener('click', () => game && startLevel(game.levelNum));
+  document.getElementById('modalNextBtn').addEventListener('click', () => {
+    if (!game) return;
+    const next = game.levelNum < TOTAL_LEVELS ? game.levelNum + 1 : 1;
+    startLevel(next);
+  });
+
+  window.addEventListener('resize', () => {
+    if (!document.getElementById('gameScreen').classList.contains('hidden')) {
+      resizeCanvas();
+    }
+  });
+
+  // Boot
+  syncSoundIcons();
+  renderLevelMenu();
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
